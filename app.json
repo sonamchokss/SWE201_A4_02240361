@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "TaskRemindr",
+    "slug": "task-remindr",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#6C63FF"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#6C63FF"
+      },
+      "permissions": [
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "package": "com.sonamchoki.taskremindr"
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#6C63FF",
+          "androidMode": "default",
+          "androidCollapsedTitle": "TaskRemindr"
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6639f053-c6ba-4a73-b06b-8ffb99318f10"
+      }
+    },
+    "owner": "sonamchokss"
+  }
+}
