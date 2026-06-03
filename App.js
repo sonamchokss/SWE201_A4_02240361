@@ -9,11 +9,14 @@ import React, { useRef, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, Alert } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import AppNavigator from './navigation/AppNavigator';
 import {
   setupNotificationChannel,
   registerForPushNotificationsAsync,
+  ensureNotificationPermissionAsync,
+  isExpoGoEnvironment,
 } from './notifications/notificationSetup';
 import {
   configureForegroundHandler,
@@ -39,6 +42,13 @@ export default function App() {
     // 1. Setup Android notification channel (no-op on iOS)
     if (Platform.OS === 'android') {
       await setupNotificationChannel();
+    }
+
+    // Expo Go cannot fetch remote push tokens on SDK 53+.
+    // Keep local notification permission working, but skip remote token setup.
+    if (isExpoGoEnvironment()) {
+      await ensureNotificationPermissionAsync();
+      return;
     }
 
     // 2. Request permission and get Expo push token
@@ -106,9 +116,13 @@ export default function App() {
   };
 
   return (
-    <NavigationContainer ref={navigationRef}>
-      <StatusBar style="auto" />
-      <AppNavigator />
-    </NavigationContainer>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#F4F7FB' }} edges={['top', 'bottom']}>
+        <NavigationContainer ref={navigationRef}>
+          <StatusBar style="auto" />
+          <AppNavigator />
+        </NavigationContainer>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import 'react-native-get-random-values'; // required before uuid
 import { v4 as uuidv4 } from 'uuid';
 
@@ -123,122 +124,122 @@ export default function AddTaskScreen({ navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <LinearGradient colors={['#F6F8FF', '#EEF2FF', '#F4F7FB']} style={styles.headerCard}>
+        <Text style={styles.headerKicker}>New reminder</Text>
+        <Text style={styles.headerTitle}>Build a task that stands out</Text>
+        <Text style={styles.headerSubtitle}>Give it a clear title, a date, and a reminder path you can trust.</Text>
+      </LinearGradient>
 
-      {/* Title */}
-      <Text style={styles.label}>Task Title *</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="e.g. Submit assignment"
-        value={title}
-        onChangeText={setTitle}
-        maxLength={80}
-        returnKeyType="next"
-      />
-
-      {/* Description */}
-      <Text style={styles.label}>Description (optional)</Text>
-      <TextInput
-        style={[styles.input, styles.multiline]}
-        placeholder="Add details..."
-        value={description}
-        onChangeText={setDescription}
-        multiline
-        numberOfLines={3}
-        maxLength={300}
-      />
-
-      {/* Priority selector */}
-      <Text style={styles.label}>Priority</Text>
-      <View style={styles.priorityRow}>
-        {PRIORITIES.map((p) => (
-          <TouchableOpacity
-            key={p}
-            style={[
-              styles.priorityBtn,
-              priority === p && styles.priorityBtnActive,
-              priority === p && { backgroundColor: priorityColor(p) },
-            ]}
-            onPress={() => setPriority(p)}
-          >
-            <Text style={[styles.priorityText, priority === p && styles.priorityTextActive]}>
-              {p.charAt(0).toUpperCase() + p.slice(1)}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {/* Due Date */}
-      <Text style={styles.label}>Due Date & Time</Text>
-      <View style={styles.dateRow}>
-        <TouchableOpacity
-          style={styles.dateBtn}
-          onPress={() => setShowDatePicker(true)}
-        >
-          <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
-          <Text style={styles.dateBtnText}>{formatDate(dueDate)}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.dateBtn}
-          onPress={() => setShowTimePicker(true)}
-        >
-          <Ionicons name="time-outline" size={16} color={Colors.primary} />
-          <Text style={styles.dateBtnText}>{formatTime(dueDate)}</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Native date/time pickers (visible only when triggered) */}
-      {showDatePicker && (
-        <DateTimePicker
-          value={dueDate}
-          mode="date"
-          display="default"
-          minimumDate={new Date()}
-          onChange={onDateChange}
+      <View style={styles.card}>
+        <Text style={styles.label}>Task Title *</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="e.g. Submit assignment"
+          value={title}
+          onChangeText={setTitle}
+          maxLength={80}
+          returnKeyType="next"
         />
-      )}
-      {showTimePicker && (
-        <DateTimePicker
-          value={dueDate}
-          mode="time"
-          display="default"
-          onChange={onTimeChange}
-        />
-      )}
 
-      {/* Notification toggle */}
-      <View style={styles.toggleRow}>
-        <View style={styles.toggleLabel}>
-          <Ionicons name="notifications-outline" size={20} color={Colors.primary} />
-          <View style={{ marginLeft: 10 }}>
-            <Text style={styles.toggleTitle}>Enable Reminders</Text>
-            <Text style={styles.toggleSubtitle}>
-              10-min alert + reminder at due time
-            </Text>
-          </View>
+        <Text style={styles.label}>Description (optional)</Text>
+        <TextInput
+          style={[styles.input, styles.multiline]}
+          placeholder="Add details..."
+          value={description}
+          onChangeText={setDescription}
+          multiline
+          numberOfLines={3}
+          maxLength={300}
+        />
+
+        <Text style={styles.label}>Priority</Text>
+        <View style={styles.priorityRow}>
+          {PRIORITIES.map((p) => (
+            <TouchableOpacity
+              key={p}
+              style={[
+                styles.priorityBtn,
+                priority === p && styles.priorityBtnActive,
+                priority === p && { backgroundColor: priorityColor(p) },
+              ]}
+              onPress={() => setPriority(p)}
+            >
+              <Text style={[styles.priorityText, priority === p && styles.priorityTextActive]}>
+                {p.charAt(0).toUpperCase() + p.slice(1)}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
-        <Switch
-          value={notificationsEnabled}
-          onValueChange={setNotificationsEnabled}
-          trackColor={{ false: Colors.disabled, true: Colors.primaryLight }}
-          thumbColor={notificationsEnabled ? Colors.primary : '#f4f3f4'}
-        />
-      </View>
 
-      {/* Save button */}
-      <TouchableOpacity
-        style={[styles.saveBtn, saving && styles.saveBtnDisabled]}
-        onPress={handleSave}
-        disabled={saving}
-      >
-        {saving ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <>
-            <Ionicons name="checkmark-circle" size={20} color="#fff" />
-            <Text style={styles.saveBtnText}>Save Task</Text>
-          </>
+        <Text style={styles.label}>Due Date & Time</Text>
+        <View style={styles.dateRow}>
+          <TouchableOpacity
+            style={styles.dateBtn}
+            onPress={() => setShowDatePicker(true)}
+          >
+            <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+            <Text style={styles.dateBtnText}>{formatDate(dueDate)}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.dateBtn}
+            onPress={() => setShowTimePicker(true)}
+          >
+            <Ionicons name="time-outline" size={16} color={Colors.primary} />
+            <Text style={styles.dateBtnText}>{formatTime(dueDate)}</Text>
+          </TouchableOpacity>
+        </View>
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={dueDate}
+            mode="date"
+            display="default"
+            minimumDate={new Date()}
+            onChange={onDateChange}
+          />
         )}
-      </TouchableOpacity>
+        {showTimePicker && (
+          <DateTimePicker
+            value={dueDate}
+            mode="time"
+            display="default"
+            onChange={onTimeChange}
+          />
+        )}
+
+        <View style={styles.toggleRow}>
+          <View style={styles.toggleLabel}>
+            <Ionicons name="notifications-outline" size={20} color={Colors.primary} />
+            <View style={{ marginLeft: 10 }}>
+              <Text style={styles.toggleTitle}>Enable Reminders</Text>
+              <Text style={styles.toggleSubtitle}>
+                10-min alert + reminder at due time
+              </Text>
+            </View>
+          </View>
+          <Switch
+            value={notificationsEnabled}
+            onValueChange={setNotificationsEnabled}
+            trackColor={{ false: Colors.disabled, true: Colors.primaryLight }}
+            thumbColor={notificationsEnabled ? Colors.primary : '#f4f3f4'}
+          />
+        </View>
+
+        <TouchableOpacity
+          style={[styles.saveBtn, saving && styles.saveBtnDisabled]}
+          onPress={handleSave}
+          disabled={saving}
+        >
+          {saving ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <>
+              <Ionicons name="checkmark-circle" size={20} color="#fff" />
+              <Text style={styles.saveBtnText}>Save Task</Text>
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 }
@@ -251,6 +252,35 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   content: { padding: 16, paddingBottom: 40 },
 
+  headerCard: {
+    borderRadius: 24,
+    padding: 18,
+    marginBottom: 16,
+  },
+  headerKicker: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: Colors.primary,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 6,
+  },
+  headerTitle: { fontSize: 24, fontWeight: '900', color: Colors.textPrimary, lineHeight: 30 },
+  headerSubtitle: { fontSize: 13, color: Colors.textSecondary, lineHeight: 19, marginTop: 8 },
+
+  card: {
+    backgroundColor: Colors.surface,
+    borderRadius: 24,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.06,
+    shadowRadius: 20,
+  },
+
   label: {
     fontSize: 13,
     fontWeight: '700',
@@ -262,7 +292,7 @@ const styles = StyleSheet.create({
   },
   input: {
     backgroundColor: Colors.surface,
-    borderRadius: 10,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.border,
     paddingHorizontal: 14,
@@ -274,36 +304,39 @@ const styles = StyleSheet.create({
 
   priorityRow: { flexDirection: 'row', gap: 10 },
   priorityBtn: {
-    flex: 1, paddingVertical: 10, borderRadius: 8,
+    flex: 1, paddingVertical: 11, borderRadius: 14,
     borderWidth: 1, borderColor: Colors.border,
     backgroundColor: Colors.surface, alignItems: 'center',
   },
   priorityBtnActive: { borderWidth: 0 },
-  priorityText: { fontSize: 14, fontWeight: '600', color: Colors.textSecondary },
+  priorityText: { fontSize: 14, fontWeight: '700', color: Colors.textSecondary },
   priorityTextActive: { color: '#fff' },
 
   dateRow: { flexDirection: 'row', gap: 10 },
   dateBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: Colors.surface, borderRadius: 10,
+    backgroundColor: Colors.background, borderRadius: 14,
     borderWidth: 1, borderColor: Colors.border,
     paddingHorizontal: 12, paddingVertical: 12,
   },
-  dateBtnText: { fontSize: 13, color: Colors.textPrimary, fontWeight: '500' },
+  dateBtnText: { fontSize: 13, color: Colors.textPrimary, fontWeight: '700' },
 
   toggleRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: Colors.surface, borderRadius: 12, padding: 14,
+    backgroundColor: Colors.background, borderRadius: 18, padding: 14,
     marginTop: 18, borderWidth: 1, borderColor: Colors.border,
   },
   toggleLabel: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  toggleTitle: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
+  toggleTitle: { fontSize: 15, fontWeight: '800', color: Colors.textPrimary },
   toggleSubtitle: { fontSize: 12, color: Colors.textSecondary, marginTop: 2 },
 
   saveBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, backgroundColor: Colors.primary, borderRadius: 12,
+    gap: 8,
+    backgroundColor: Colors.primary,
+    borderRadius: 16,
     paddingVertical: 15, marginTop: 28,
+    elevation: 3,
   },
   saveBtnDisabled: { opacity: 0.6 },
   saveBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },

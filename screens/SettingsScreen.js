@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { loadExpoPushToken } from '../services/taskStorage';
 import { getPermissionStatus, registerForPushNotificationsAsync } from '../notifications/notificationSetup';
@@ -165,7 +166,11 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.pageTitle}>Settings & Testing</Text>
+      <LinearGradient colors={['#101828', '#344054', '#4353FF']} style={styles.headerCard}>
+        <Text style={styles.pageKicker}>Controls</Text>
+        <Text style={styles.pageTitle}>Settings & Testing</Text>
+        <Text style={styles.pageSubtitle}>Manage permissions, inspect tokens, and fire test notifications.</Text>
+      </LinearGradient>
 
       {/* ── Permission Status Card ── */}
       <View style={styles.card}>
@@ -284,13 +289,25 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   content: { padding: 16, paddingBottom: 40 },
-  pageTitle: { fontSize: 22, fontWeight: '800', color: Colors.textPrimary, marginBottom: 16 },
+  headerCard: {
+    borderRadius: 24,
+    padding: 18,
+    marginBottom: 16,
+  },
+  pageKicker: { fontSize: 12, fontWeight: '800', color: 'rgba(255,255,255,0.75)', textTransform: 'uppercase', letterSpacing: 1 },
+  pageTitle: { fontSize: 26, fontWeight: '900', color: '#fff', marginTop: 6 },
+  pageSubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 8, lineHeight: 19 },
 
   card: {
-    backgroundColor: Colors.surface, borderRadius: 14, padding: 16,
+    backgroundColor: Colors.surface, borderRadius: 20, padding: 16,
     marginBottom: 14, borderWidth: 1, borderColor: Colors.border,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.05,
+    shadowRadius: 20,
   },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary, marginBottom: 10 },
+  cardTitle: { fontSize: 15, fontWeight: '800', color: Colors.textPrimary, marginBottom: 10 },
   hint: { fontSize: 12, color: Colors.textSecondary, marginBottom: 12, lineHeight: 17 },
 
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
@@ -298,14 +315,14 @@ const styles = StyleSheet.create({
 
   tokenText: {
     fontSize: 12, fontFamily: 'monospace', color: Colors.textSecondary,
-    backgroundColor: Colors.background, borderRadius: 8, padding: 10,
+    backgroundColor: Colors.background, borderRadius: 12, padding: 10,
     marginBottom: 10, borderWidth: 1, borderColor: Colors.border,
   },
   noToken: { fontSize: 13, color: Colors.disabled, fontStyle: 'italic' },
 
   inputLabel: { fontSize: 12, fontWeight: '600', color: Colors.textSecondary, marginBottom: 4, marginTop: 8 },
   input: {
-    backgroundColor: Colors.background, borderRadius: 8,
+    backgroundColor: Colors.background, borderRadius: 12,
     borderWidth: 1, borderColor: Colors.border,
     paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: Colors.textPrimary,
   },
@@ -313,7 +330,7 @@ const styles = StyleSheet.create({
 
   btn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 6, borderRadius: 10, paddingVertical: 12, marginTop: 10,
+    gap: 6, borderRadius: 14, paddingVertical: 12, marginTop: 10,
   },
   btnPrimary: { backgroundColor: Colors.primary },
   btnBroadcast: { backgroundColor: Colors.warning },

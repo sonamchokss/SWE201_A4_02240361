@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { getTaskById, updateTask, deleteTask } from '../services/taskStorage';
 import {
@@ -167,98 +168,94 @@ export default function TaskDetailScreen({ route, navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-
-      {/* Status pill */}
-      <View style={styles.statusRow}>
-        <View style={[styles.statusPill, task.completed ? styles.pillDone : (overdue ? styles.pillOverdue : styles.pillPending)]}>
-          <Text style={styles.pillText}>
-            {task.completed ? '✅ Completed' : overdue ? '🚨 Overdue' : '🕐 Pending'}
-          </Text>
-        </View>
-        <View style={[styles.priorityPill, { backgroundColor: prioColor }]}>
-          <Text style={styles.pillText}>{task.priority.toUpperCase()} PRIORITY</Text>
-        </View>
-      </View>
-
-      {/* Title */}
-      <Text style={[styles.title, task.completed && styles.titleDone]}>{task.title}</Text>
-
-      {/* Description */}
-      {!!task.description && (
-        <Text style={styles.description}>{task.description}</Text>
-      )}
-
-      {/* Due date */}
-      {task.dueDate && (
-        <View style={[styles.infoCard, overdue && styles.infoCardOverdue]}>
-          <Ionicons
-            name="time-outline"
-            size={20}
-            color={overdue ? Colors.danger : Colors.primary}
-          />
-          <View style={{ marginLeft: 10 }}>
-            <Text style={styles.infoLabel}>{overdue ? 'Was due' : 'Due'}</Text>
-            <Text style={[styles.infoValue, overdue && { color: Colors.danger }]}>
-              {formatFull(task.dueDate)}
+      <LinearGradient
+        colors={task.completed ? ['#1E9E67', '#38B37A'] : overdue ? ['#E55656', '#FF7A7A'] : ['#4353FF', '#7483FF']}
+        style={styles.hero}
+      >
+        <View style={styles.statusRow}>
+          <View style={[styles.statusPill, task.completed ? styles.pillDone : (overdue ? styles.pillOverdue : styles.pillPending)]}>
+            <Text style={styles.pillText}>
+              {task.completed ? 'Completed' : overdue ? 'Overdue' : 'Pending'}
             </Text>
           </View>
-        </View>
-      )}
-
-      {/* Notification toggle */}
-      <View style={styles.toggleCard}>
-        <View style={styles.toggleLeft}>
-          <Ionicons name="notifications-outline" size={20} color={Colors.primary} />
-          <View style={{ marginLeft: 10 }}>
-            <Text style={styles.toggleTitle}>Reminders</Text>
-            <Text style={styles.toggleSub}>
-              {task.notificationIds?.length > 0
-                ? `${task.notificationIds.filter(Boolean).length} notification(s) scheduled`
-                : 'No notifications scheduled'}
-            </Text>
+          <View style={[styles.priorityPill, { backgroundColor: 'rgba(255,255,255,0.18)' }]}>
+            <Text style={styles.priorityText}>{task.priority.toUpperCase()} PRIORITY</Text>
           </View>
         </View>
-        <Switch
-          value={task.notificationsEnabled}
-          onValueChange={toggleNotifications}
-          disabled={actionLoading || task.completed}
-          trackColor={{ false: Colors.disabled, true: Colors.primaryLight }}
-          thumbColor={task.notificationsEnabled ? Colors.primary : '#f4f3f4'}
-        />
-      </View>
 
-      {/* Created date */}
-      <Text style={styles.meta}>
-        Created: {new Date(task.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-      </Text>
+        <Text style={styles.heroTitle}>{task.title}</Text>
+        {!!task.description && <Text style={styles.heroDescription}>{task.description}</Text>}
+      </LinearGradient>
 
-      {/* Action buttons */}
-      <View style={styles.actions}>
-        <TouchableOpacity
-          style={[styles.actionBtn, task.completed ? styles.btnUndo : styles.btnComplete]}
-          onPress={toggleComplete}
-          disabled={actionLoading}
-        >
-          {actionLoading ? (
-            <ActivityIndicator color="#fff" size="small" />
-          ) : (
-            <>
-              <Ionicons name={task.completed ? 'arrow-undo' : 'checkmark'} size={18} color="#fff" />
-              <Text style={styles.actionBtnText}>
-                {task.completed ? 'Mark Incomplete' : 'Mark Complete'}
+      <View style={styles.cardStack}>
+        {task.dueDate && (
+          <View style={[styles.infoCard, overdue && styles.infoCardOverdue]}>
+            <Ionicons
+              name="time-outline"
+              size={20}
+              color={overdue ? Colors.danger : Colors.primary}
+            />
+            <View style={{ marginLeft: 10, flex: 1 }}>
+              <Text style={styles.infoLabel}>{overdue ? 'Was due' : 'Due'}</Text>
+              <Text style={[styles.infoValue, overdue && { color: Colors.danger }]}>
+                {formatFull(task.dueDate)}
               </Text>
-            </>
-          )}
-        </TouchableOpacity>
+            </View>
+          </View>
+        )}
 
-        <TouchableOpacity
-          style={[styles.actionBtn, styles.btnDelete]}
-          onPress={handleDelete}
-          disabled={actionLoading}
-        >
-          <Ionicons name="trash-outline" size={18} color="#fff" />
-          <Text style={styles.actionBtnText}>Delete Task</Text>
-        </TouchableOpacity>
+        <View style={styles.toggleCard}>
+          <View style={styles.toggleLeft}>
+            <Ionicons name="notifications-outline" size={20} color={Colors.primary} />
+            <View style={{ marginLeft: 10 }}>
+              <Text style={styles.toggleTitle}>Reminders</Text>
+              <Text style={styles.toggleSub}>
+                {task.notificationIds?.length > 0
+                  ? `${task.notificationIds.filter(Boolean).length} notification(s) scheduled`
+                  : 'No notifications scheduled'}
+              </Text>
+            </View>
+          </View>
+          <Switch
+            value={task.notificationsEnabled}
+            onValueChange={toggleNotifications}
+            disabled={actionLoading || task.completed}
+            trackColor={{ false: Colors.disabled, true: Colors.primaryLight }}
+            thumbColor={task.notificationsEnabled ? Colors.primary : '#f4f3f4'}
+          />
+        </View>
+
+        <Text style={styles.meta}>
+          Created: {new Date(task.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+        </Text>
+
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={[styles.actionBtn, task.completed ? styles.btnUndo : styles.btnComplete]}
+            onPress={toggleComplete}
+            disabled={actionLoading}
+          >
+            {actionLoading ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <>
+                <Ionicons name={task.completed ? 'arrow-undo' : 'checkmark'} size={18} color="#fff" />
+                <Text style={styles.actionBtnText}>
+                  {task.completed ? 'Mark Incomplete' : 'Mark Complete'}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionBtn, styles.btnDelete]}
+            onPress={handleDelete}
+            disabled={actionLoading}
+          >
+            <Ionicons name="trash-outline" size={18} color="#fff" />
+            <Text style={styles.actionBtnText}>Delete Task</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </ScrollView>
   );
@@ -269,42 +266,49 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 
-  statusRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  statusPill: { borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
-  pillPending: { backgroundColor: Colors.primaryLight },
-  pillDone: { backgroundColor: '#E8F5E9' },
-  pillOverdue: { backgroundColor: '#FFEBEE' },
-  priorityPill: { borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
-  pillText: { fontSize: 12, fontWeight: '700', color: Colors.textPrimary },
+  hero: {
+    borderRadius: 24,
+    padding: 18,
+    marginBottom: 14,
+  },
+  statusRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+  statusPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  pillPending: { backgroundColor: 'rgba(255,255,255,0.18)' },
+  pillDone: { backgroundColor: 'rgba(255,255,255,0.18)' },
+  pillOverdue: { backgroundColor: 'rgba(255,255,255,0.18)' },
+  priorityPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  priorityText: { fontSize: 12, fontWeight: '800', color: '#fff' },
+  pillText: { fontSize: 12, fontWeight: '800', color: '#fff' },
 
-  title: { fontSize: 24, fontWeight: '800', color: Colors.textPrimary, marginBottom: 8, lineHeight: 30 },
-  titleDone: { textDecorationLine: 'line-through', color: Colors.textSecondary },
-  description: { fontSize: 15, color: Colors.textSecondary, lineHeight: 22, marginBottom: 16 },
+  heroTitle: { fontSize: 28, fontWeight: '900', color: '#fff', lineHeight: 34 },
+  heroDescription: { fontSize: 15, color: 'rgba(255,255,255,0.9)', lineHeight: 22, marginTop: 10 },
+
+  cardStack: { gap: 12 },
 
   infoCard: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: Colors.surface, borderRadius: 12, padding: 14,
+    backgroundColor: Colors.surface, borderRadius: 18, padding: 14,
     marginBottom: 10, borderWidth: 1, borderColor: Colors.border,
   },
   infoCardOverdue: { borderColor: Colors.danger, backgroundColor: '#FFF5F5' },
   infoLabel: { fontSize: 11, color: Colors.textSecondary, fontWeight: '600', textTransform: 'uppercase' },
-  infoValue: { fontSize: 14, color: Colors.textPrimary, fontWeight: '600', marginTop: 2 },
+  infoValue: { fontSize: 14, color: Colors.textPrimary, fontWeight: '700', marginTop: 2, lineHeight: 20 },
 
   toggleCard: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: Colors.surface, borderRadius: 12, padding: 14,
+    backgroundColor: Colors.surface, borderRadius: 18, padding: 14,
     marginBottom: 10, borderWidth: 1, borderColor: Colors.border,
   },
   toggleLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  toggleTitle: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
+  toggleTitle: { fontSize: 15, fontWeight: '800', color: Colors.textPrimary },
   toggleSub: { fontSize: 12, color: Colors.textSecondary, marginTop: 2 },
 
-  meta: { fontSize: 12, color: Colors.disabled, marginBottom: 24, marginTop: 4 },
+  meta: { fontSize: 12, color: Colors.disabled, marginBottom: 12, marginTop: 4 },
 
-  actions: { gap: 10 },
+  actions: { gap: 10, marginTop: 4 },
   actionBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, borderRadius: 12, paddingVertical: 14,
+    gap: 8, borderRadius: 16, paddingVertical: 14,
   },
   btnComplete: { backgroundColor: Colors.success },
   btnUndo: { backgroundColor: Colors.warning },

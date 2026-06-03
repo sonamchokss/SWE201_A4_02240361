@@ -7,6 +7,10 @@ import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
+export function isExpoGoEnvironment() {
+  return Constants.appOwnership === 'expo' || Constants.executionEnvironment === 'storeClient';
+}
+
 // ─── Android Notification Channel ────────────────────────────────────────────
 
 /**
@@ -39,18 +43,7 @@ export async function setupNotificationChannel() {
  * Local notifications still work on emulators.
  */
 export async function registerForPushNotificationsAsync() {
-  const isExpoGo =
-    Constants.appOwnership === 'expo' ||
-    Constants.executionEnvironment === 'storeClient';
-
-  // Check current permission status first to avoid unnecessary prompts
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-
-  if (existingStatus !== 'granted') {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
-  }
+  const finalStatus = await ensureNotificationPermissionAsync();
 
   if (finalStatus !== 'granted') {
     // Caller is responsible for showing UI feedback
@@ -59,7 +52,7 @@ export async function registerForPushNotificationsAsync() {
 
   // Expo Go on SDK 53+ does not support remote push tokens.
   // Local notifications still work, so we only skip the token request here.
-  if (!Device.isDevice || isExpoGo) {
+  if (!Device.isDevice || isExpoGoEnvironment()) {
     return null;
   }
 
@@ -78,6 +71,20 @@ export async function registerForPushNotificationsAsync() {
     console.error('getExpoPushTokenAsync failed:', error.message);
     return null;
   }
+}
+
+/**
+ * Requests notification permission and returns the raw status string.
+ * This does not attempt to fetch a remote push token, so it is safe in Expo Go.
+ */
+export async function ensureNotificationPermissionAsync() {
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  if (existingStatus === 'granted') {
+    return existingStatus;
+  }
+
+  const { status } = await Notifications.requestPermissionsAsync();
+  return status;
 }
 
 /**
